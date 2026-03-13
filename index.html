@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TALIY — An Archive of Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c4a96a;
+  --gold-dim: #8a7449;
+  --ink: #1a1917;
+  --ink-2: #232220;
+  --ink-3: #2d2c29;
+  --dust: #e8e2d8;
+  --dust-2: #cec8bc;
+  --mist: #9e9a91;
+  --fog: #6a6760;
+  --ghost: #3a3935;
+  --border: rgba(196,169,106,0.18);
+  --border-dim: rgba(196,169,106,0.08);
+  --ff-display: 'Cormorant Garamond', Georgia, serif;
+  --ff-body: 'Jost', sans-serif;
+
+  /* Fluid spacing */
+  --pad-h:   clamp(32px,  5.5vw, 140px);
+  --pad-v:   clamp(52px,  6vw,   110px);
+  --gap-col: clamp(40px,  5vw,   100px);
+  --nav-h:   clamp(52px,  4vw,    72px);
+  --col-left:clamp(240px, 20vw,  420px);
+  /* Fluid type */
+  --fs-display: clamp(40px, 4vw,   80px);
+  --fs-hero-wm: clamp(13px, 1.1vw, 20px);
+  --fs-body:    clamp(13px, 0.85vw, 15px);
+  --fs-eyebrow: clamp(9px,  0.55vw, 11px);
+  --fs-card-nm: clamp(14px, 1.1vw,  20px);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-body);
+  background: var(--ink);
+  color: var(--dust);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* GRAIN OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── NAV ─── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--pad-h);
+  border-bottom: 1px solid var(--border-dim);
+  background: rgba(26,25,23,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-links { display: flex; gap: 28px; }
+.nav-link {
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--mist);
+  cursor: pointer;
+  transition: color .25s;
+  background: none;
+  border: none;
+  font-family: var(--ff-body);
+  font-weight: 300;
+}
+.nav-link:hover { color: var(--dust); }
+.nav-brand {
+  font-family: var(--ff-display);
+  font-size: clamp(16px, 1.2vw, 22px);
+  font-weight: 400;
+  letter-spacing: .38em;
+  color: var(--dust);
+  cursor: pointer;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.nav-cart {
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--mist);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color .25s, border-color .25s;
+  background: none;
+  font-family: var(--ff-body);
+  font-weight: 300;
+}
+.nav-cart:hover { color: var(--gold); border-color: var(--gold-dim); }
+
+/* ─── HERO ─── */
+.hero {
+  height: 100vh;
+  min-height: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+}
+.hero-lines {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(196,169,106,0.04) 79px, rgba(196,169,106,0.04) 80px),
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(196,169,106,0.04) 79px, rgba(196,169,106,0.04) 80px);
+}
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, var(--ink) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-logo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: heroReveal 3.2s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes heroReveal {
+  0%   { transform: scale(3.5); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.hero-mark {
+  width: clamp(60px, 5.5vw, 96px); height: clamp(60px, 5.5vw, 96px);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.hero-mark::before, .hero-mark::after {
+  content: '';
+  position: absolute;
+  width: 12px; height: 12px;
+  border-color: var(--gold-dim);
+  border-style: solid;
+}
+.hero-mark::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.hero-mark::after  { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+.hero-wordmark {
+  font-family: var(--ff-display);
+  font-size: clamp(12px, 1vw, 18px);
+  font-weight: 400;
+  letter-spacing: .52em;
+  color: var(--dust);
+}
+.hero-tagline {
+  font-size: 9px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--fog);
+  font-weight: 300;
+}
+/* video overlay fades in after logo zooms */
+.hero-film {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  animation: filmFade 1.4s ease 2.8s forwards;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@keyframes filmFade { to { opacity: 1; } }
+.film-frame {
+  width: 80%;
+  height: 78%;
+  border: 1px solid var(--border-dim);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.film-corner {
+  position: absolute;
+  width: 18px; height: 18px;
+  border-color: var(--border);
+  border-style: solid;
+}
+.film-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.film-corner.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.film-corner.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.film-corner.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+.film-play {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color .3s, background .3s;
+}
+.film-play:hover { border-color: var(--gold-dim); background: rgba(196,169,106,0.06); }
+.film-tri {
+  width: 0; height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 16px solid var(--dust);
+  margin-left: 4px;
+}
+.film-title {
+  font-family: var(--ff-display);
+  font-size: 15px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--mist);
+  letter-spacing: .06em;
+}
+.film-meta {
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--fog);
+}
+.film-tc {
+  position: absolute;
+  bottom: 18px; right: 22px;
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--ghost);
+  font-family: 'Courier New', monospace;
+}
+.film-mute {
+  position: absolute;
+  bottom: 18px; left: 22px;
+  font-size: 8px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--fog);
+  border: 1px solid var(--ghost);
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: color .25s, border-color .25s;
+}
+.film-mute:hover { color: var(--dust); border-color: var(--border); }
+
+/* ─── CHAPTER NAV ─── */
+.chapnav {
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid var(--border-dim);
+  background: var(--ink-2);
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 90;
+}
+.chapnav-btn {
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--fog);
+  background: none;
+  border: none;
+  padding: 16px 32px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  border-right: 1px solid var(--border-dim);
+  font-family: var(--ff-body);
+  font-weight: 300;
+  transition: color .25s;
+  white-space: nowrap;
+}
+.chapnav-btn:last-child { border-right: none; }
+.chapnav-btn:hover { color: var(--dust-2); }
+.chapnav-btn.active { color: var(--dust); border-bottom-color: var(--gold); }
+
+/* ─── HOMEPAGE CHAPTERS ─── */
+/* Chapter I */
+.ch1 { background: var(--ink-3); border-bottom: 1px solid var(--border-dim); }
+.ch1-inner { padding: var(--pad-v) var(--pad-h); }
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 14px;
+  font-weight: 300;
+}
+.ch-title {
+  font-family: var(--ff-display);
+  font-size: var(--fs-display);
+  font-weight: 300;
+  color: var(--dust);
+  line-height: 1.1;
+  letter-spacing: .02em;
+}
+.ch-rule {
+  width: 48px; height: 1px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+  margin: 22px 0 36px;
+}
+.ch1-layout { display: grid; grid-template-columns: var(--col-left) 1fr; gap: var(--gap-col); align-items: start; }
+.ch-body {
+  font-size: var(--fs-body);
+  color: var(--mist);
+  line-height: 1.9;
+  margin-bottom: 28px;
+  font-weight: 300;
+}
+.six-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border-dim); border: 1px solid var(--border-dim); }
+.side-cell {
+  background: var(--ink-2);
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: background .25s;
+  cursor: default;
+}
+.side-cell:hover { background: rgba(196,169,106,0.04); }
+.side-glyph { font-size: 18px; color: var(--fog); line-height: 1; }
+.side-lbl { font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: var(--fog); }
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-dim); }
+.prod-card {
+  background: var(--ink-2);
+  cursor: pointer;
+  position: relative;
+  transition: background .25s;
+  overflow: hidden;
+}
+.prod-card:hover { background: rgba(196,169,106,0.04); }
+.prod-card:hover .card-choose { opacity: 1; transform: translateY(0); }
+.card-img {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border-dim);
+  background: var(--ink);
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: var(--ghost);
+}
+.card-choose {
+  position: absolute;
+  top: 12px; right: 12px;
+  font-size: 8px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+  padding: 4px 10px;
+  background: var(--ink-2);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .25s, transform .25s;
+}
+.card-info { padding: 14px 16px; }
+.card-name { font-family: var(--ff-display); font-size: clamp(14px, 1.1vw, 20px); font-weight: 400; color: var(--dust); margin-bottom: 4px; }
+.card-price { font-size: 10px; letter-spacing: .1em; color: var(--mist); font-weight: 300; }
+.enter-row {
+  background: var(--border-dim);
+}
+.enter-btn-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  font-size: 9px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--mist);
+  background: var(--ink);
+  border: none;
+  cursor: pointer;
+  font-family: var(--ff-body);
+  font-weight: 300;
+  transition: color .25s, background .25s;
+  border-top: 1px solid var(--border-dim);
+}
+.enter-btn-full:hover { color: var(--gold); background: rgba(196,169,106,0.04); }
+.enter-arrow { transition: transform .25s; }
+.enter-btn-full:hover .enter-arrow { transform: translateX(5px); }
+
+/* Lorem chapters */
+.lc { border-bottom: 1px solid var(--border-dim); }
+.lc:nth-child(even) { background: var(--ink-2); }
+.lc-inner { padding: var(--pad-v) var(--pad-h); }
+.lc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-col); align-items: start; }
+.lc-text-col {}
+.lc-body-p {
+  font-size: var(--fs-body);
+  color: var(--mist);
+  line-height: 1.9;
+  margin-bottom: 16px;
+  font-weight: 300;
+}
+.lc-visual {
+  height: clamp(260px, 25vw, 480px);
+  background: var(--ink-3);
+  border: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ghost);
+  position: relative;
+}
+.lc-visual::before, .lc-visual::after {
+  content: '';
+  position: absolute;
+  width: 20px; height: 20px;
+  border-color: var(--border);
+  border-style: solid;
+}
+.lc-visual::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.lc-visual::after  { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+.enter-lc {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--fog);
+  border: 1px solid var(--border-dim);
+  padding: 12px 22px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--ff-body);
+  transition: color .25s, border-color .25s;
+}
+.enter-lc:hover { color: var(--gold); border-color: var(--gold-dim); }
+
+/* ─── FOOTER ─── */
+.footer {
+  padding: var(--pad-v) var(--pad-h) calc(var(--pad-v) * 0.7);
+  border-top: 1px solid var(--border-dim);
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: clamp(28px, 4vw, 64px);
+}
+.footer-brand { font-family: var(--ff-display); font-size: 22px; font-weight: 400; letter-spacing: .3em; color: var(--dust); margin-bottom: 16px; }
+.footer-desc { font-size: 12px; color: var(--fog); line-height: 1.8; max-width: 220px; font-weight: 300; }
+.footer-head { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 18px; font-weight: 300; }
+.footer-link { font-size: 12px; color: var(--fog); margin-bottom: 10px; cursor: pointer; transition: color .25s; display: block; font-weight: 300; }
+.footer-link:hover { color: var(--dust-2); }
+.footer-btm {
+  padding: 20px var(--pad-h);
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy, .footer-legal { font-size: 9px; letter-spacing: .12em; color: var(--ghost); font-weight: 300; }
+
+/* ═══════════════════════════ COLLECTION PAGE ═══════════════════════════ */
+.col-hero {
+  height: clamp(280px, 25vw, 440px);
+  background: var(--ink);
+  border-bottom: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 12px;
+  overflow: hidden;
+}
+.col-hero-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 120%, rgba(196,169,106,0.06) 0%, transparent 70%);
+}
+.breadcrumb {
+  position: absolute;
+  top: 20px; left: var(--pad-h);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--ghost);
+  font-weight: 300;
+}
+.breadcrumb span { cursor: pointer; transition: color .2s; }
+.breadcrumb span:hover { color: var(--mist); }
+.col-hero-eyebrow { font-size: 9px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-dim); position: relative; z-index: 1; }
+.col-hero-title {
+  font-family: var(--ff-display);
+  font-size: clamp(40px, 4.5vw, 80px);
+  font-weight: 300;
+  color: var(--dust);
+  letter-spacing: .04em;
+  position: relative;
+  z-index: 1;
+}
+.col-hero-rule { width: 48px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); position: relative; z-index: 1; }
+.col-hero-sub { font-size: 11px; letter-spacing: .16em; color: var(--fog); position: relative; z-index: 1; font-style: italic; font-family: var(--ff-display); }
+
+.col-subnav {
+  display: flex;
+  border-bottom: 1px solid var(--border-dim);
+  background: var(--ink-2);
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 80;
+}
+.col-subnav-btn {
+  font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--fog);
+  background: none; border: none;
+  padding: 16px 28px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  border-right: 1px solid var(--border-dim);
+  font-family: var(--ff-body); font-weight: 300;
+  transition: color .25s;
+  white-space: nowrap;
+}
+.col-subnav-btn:last-child { border-right: none; }
+.col-subnav-btn.active { color: var(--dust); border-bottom-color: var(--gold); }
+
+/* ─── BUILDER SECTIONS ─── */
+.builder-divider {
+  padding: 16px var(--pad-h);
+  border-bottom: 1px solid var(--border-dim);
+  background: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bd-label { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-dim); font-weight: 300; }
+.bd-sub { font-size: 10px; color: var(--ghost); letter-spacing: .1em; font-style: italic; font-family: var(--ff-display); }
+
+.builder-wrap {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  min-height: clamp(480px, 45vw, 700px);
+  border-bottom: 1px solid var(--border-dim);
+}
+.builder-video {
+  background: var(--ink);
+  border-right: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: clamp(28px, 3.5vw, 60px);
+}
+.vid-label { position: absolute; top: 20px; left: 20px; font-size: 9px; letter-spacing: .14em; color: var(--ghost); border: 1px solid var(--border-dim); padding: 4px 10px; background: var(--ink-2); font-weight: 300; }
+.vid-inner {
+  width: 100%; height: 80%;
+  max-height: 360px;
+  border: 1px solid var(--border-dim);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.vi-corner { position: absolute; width: 14px; height: 14px; border-color: var(--border); border-style: solid; }
+.vi-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.vi-corner.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.vi-corner.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.vi-corner.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+.vi-play {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: border-color .25s, background .25s;
+}
+.vi-play:hover { border-color: var(--gold-dim); background: rgba(196,169,106,0.06); }
+.vi-tri { width:0;height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:15px solid var(--dust); margin-left:4px; }
+.vi-title { font-family: var(--ff-display); font-size: 14px; font-style: italic; color: var(--mist); letter-spacing: .06em; }
+.vi-sub { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--ghost); font-weight: 300; }
+.vi-tc { position: absolute; bottom: 14px; right: 16px; font-size: 9px; color: var(--ghost); font-family: 'Courier New', monospace; }
+
+.builder-right { background: var(--ink-2); display: flex; flex-direction: column; }
+.preview-top {
+  flex: 0 0 44%;
+  border-bottom: 1px solid var(--border-dim);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px; padding: 20px 16px;
+}
+.preview-name { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--fog); font-weight: 300; text-align: center; }
+.preview-render {
+  width: 85%; height: 100px;
+  background: var(--ink);
+  border: 1px solid var(--border-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; letter-spacing: .1em; color: var(--ghost);
+  font-weight: 300;
+}
+.b-slots { display: flex; gap: 7px; margin-top: 4px; }
+.b-slot {
+  width: 30px; height: 30px;
+  border: 1px dashed var(--ghost);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+  transition: all .3s;
+  font-size: 8px; color: var(--ghost);
+}
+.b-slot.filled { border-style: solid; border-color: var(--gold-dim); background: var(--ink-3); }
+.slot-counter { font-size: 9px; letter-spacing: .12em; color: var(--ghost); margin-top: 5px; font-weight: 300; }
+.single-slot {
+  width: 44px; height: 44px;
+  border: 1px dashed var(--ghost);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+  transition: all .3s; margin-top: 6px;
+}
+.single-slot.filled { border-style: solid; border-color: var(--gold); background: var(--ink-3); }
+.single-slot svg { width: 26px; height: 26px; }
+.slot-sub { font-size: 8px; letter-spacing: .12em; color: var(--ghost); margin-top: 6px; font-style: italic; font-family: var(--ff-display); }
+
+/* style toggle */
+.style-toggle { display: flex; border: 1px solid var(--border-dim); margin-top: 10px; width: 80%; }
+.st-btn {
+  flex: 1; padding: 8px;
+  font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--fog); background: var(--ink);
+  border: none; border-right: 1px solid var(--border-dim);
+  cursor: pointer; font-family: var(--ff-body); font-weight: 300;
+  transition: color .2s, background .2s;
+}
+.st-btn:last-child { border-right: none; }
+.st-btn.active { color: var(--gold); background: rgba(196,169,106,0.08); }
+
+/* CUBE PICKER */
+.picker-area { flex: 1; padding: 14px 16px; overflow: hidden; }
+.picker-hd { font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--ghost); margin-bottom: 12px; font-weight: 300; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border-dim); }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border-dim); }
+.c-tile {
+  background: var(--ink);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 4px; gap: 6px;
+  cursor: pointer;
+  transition: background .2s;
+  position: relative;
+}
+.c-tile:hover { background: rgba(196,169,106,0.05); }
+.c-tile.sel { background: rgba(196,169,106,0.1); }
+.c-tile.sel::after { content:''; position:absolute; inset:0; border: 1px solid var(--gold-dim); pointer-events:none; }
+.c-tile.dis { opacity: .2; cursor: not-allowed; }
+.c-tile-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.c-tile-icon svg { width: 22px; height: 22px; }
+.c-tile-name { font-size: 7.5px; letter-spacing: .08em; color: var(--fog); text-align: center; font-weight: 300; }
+.c-tile-num {
+  position: absolute; top: 4px; right: 4px;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 8px; font-weight: 400;
+  display: none; align-items: center; justify-content: center;
+}
+.c-tile.sel .c-tile-num { display: flex; }
+
+/* RESULT ROW */
+.result-row {
+  background: var(--ink);
+  border-top: 1px solid var(--border-dim);
+  max-height: 0; overflow: hidden;
+  transition: max-height .55s cubic-bezier(.16,1,.3,1), padding .45s;
+  padding: 0 56px;
+}
+.result-row.on { max-height: clamp(200px, 18vw, 300px); padding: clamp(20px, 2.5vw, 40px) var(--pad-h); }
+.rr-label { font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 18px; font-weight: 300; }
+.rr-bracelet { display: flex; align-items: center; }
+.rr-cap { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border); background: var(--ink-2); flex-shrink: 0; }
+.rr-bar { height: 2px; background: var(--ghost); flex: 1; position: relative; }
+.rr-cubes { display:flex;gap:10px;align-items:center; position:absolute;left:50%;top:50%;transform:translate(-50%,-50%); }
+.rr-cube {
+  width: 42px; height: 42px;
+  border: 1px solid var(--gold-dim);
+  background: var(--ink-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  animation: cubeIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes cubeIn { from{transform:scale(0) translateY(-10px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+.rr-cube svg { width: 20px; height: 20px; }
+.rr-cube-lbl { font-size: 6px; letter-spacing: .06em; color: var(--fog); font-weight: 300; }
+.rr-single-row { display: flex; align-items: center; gap: 18px; }
+.rr-single { width:52px;height:52px; border:1px solid var(--gold-dim); background:var(--ink-2); display:flex;align-items:center;justify-content:center; animation:cubeIn .4s cubic-bezier(.34,1.56,.64,1) both; }
+.rr-single svg { width: 30px; height: 30px; }
+.rr-pair { display:flex;gap:8px; }
+.rr-price-row { margin-top: 18px; display: flex; align-items: flex-end; justify-content: space-between; }
+.rr-price-lbl { font-size: 9px; letter-spacing: .14em; color: var(--fog); margin-bottom: 5px; font-weight: 300; }
+.rr-price { font-family: var(--ff-display); font-size: 22px; font-weight: 300; color: var(--dust); }
+.rr-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.rr-cta {
+  font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--dust);
+  border: 1px solid var(--gold-dim);
+  padding: 10px 22px;
+  cursor: pointer; background: rgba(196,169,106,0.08);
+  font-family: var(--ff-body); font-weight: 300;
+  transition: background .25s, border-color .25s;
+}
+.rr-cta:hover { background: rgba(196,169,106,0.16); border-color: var(--gold); }
+.rr-clear { font-size: 8px; letter-spacing: .14em; color: var(--ghost); cursor: pointer; transition: color .2s; font-weight: 300; }
+.rr-clear:hover { color: var(--mist); }
+
+/* PRODUCT GRID */
+.prod-grid-section { padding: var(--pad-v) var(--pad-h) calc(var(--pad-v) * 1.2); }
+.pg-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.pg-count { font-size: 9px; letter-spacing: .18em; color: var(--ghost); font-weight: 300; }
+.pg-tools { display: flex; gap: 8px; }
+.pg-btn {
+  font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--fog); border: 1px solid var(--border-dim);
+  padding: 7px 16px; background: none;
+  cursor: pointer; font-family: var(--ff-body); font-weight: 300;
+  transition: color .2s, border-color .2s;
+}
+.pg-btn:hover { color: var(--dust); border-color: var(--border); }
+.prod-g4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(180px, 18vw, 280px), 1fr)); gap: 1px; background: var(--border-dim); }
+.pg-card { background: var(--ink-2); cursor: pointer; transition: background .25s; overflow: hidden; }
+.pg-card:hover { background: var(--ink-3); }
+.pg-img {
+  height: 130px; background: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; letter-spacing: .1em; color: var(--ghost);
+  border-bottom: 1px solid var(--border-dim);
+}
+.pg-info { padding: 12px 14px; }
+.pg-name { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dust-2); margin-bottom: 4px; font-weight: 300; }
+.pg-price { font-family: var(--ff-display); font-size: 13px; color: var(--mist); font-style: italic; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════ HOME PAGE ════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <nav class="nav">
+    <div class="nav-links">
+      <button class="nav-link">Shop All</button>
+      <button class="nav-link">Memory Cubes</button>
+      <button class="nav-link">Bracelets</button>
+      <button class="nav-link">Earrings</button>
+      <button class="nav-link">Pendants</button>
+    </div>
+    <div class="nav-brand" onclick="goHome()">TALIY</div>
+    <div style="display:flex;gap:16px;align-items:center">
+      <button class="nav-link">EN · AR</button>
+      <button class="nav-link">Search</button>
+      <button class="nav-link">Login</button>
+      <button class="nav-cart">Cart (0)</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-lines"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-logo">
+      <div class="hero-mark">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="6" y="6" width="24" height="24" stroke="rgba(196,169,106,0.4)" stroke-width=".6"/>
+          <rect x="11" y="11" width="14" height="14" stroke="rgba(196,169,106,0.25)" stroke-width=".6"/>
+          <line x1="6" y1="6" x2="11" y2="11" stroke="rgba(196,169,106,0.25)" stroke-width=".6"/>
+          <line x1="30" y1="6" x2="25" y2="11" stroke="rgba(196,169,106,0.25)" stroke-width=".6"/>
+          <line x1="6" y1="30" x2="11" y2="25" stroke="rgba(196,169,106,0.25)" stroke-width=".6"/>
+          <line x1="30" y1="30" x2="25" y2="25" stroke="rgba(196,169,106,0.25)" stroke-width=".6"/>
+        </svg>
+      </div>
+      <div class="hero-wordmark">TALIY</div>
+      <div class="hero-tagline">An Archive of Stories</div>
+    </div>
+    <div class="hero-film">
+      <div class="film-frame">
+        <div class="film-corner tl"></div>
+        <div class="film-corner tr"></div>
+        <div class="film-corner bl"></div>
+        <div class="film-corner br"></div>
+        <div class="film-play"><div class="film-tri"></div></div>
+        <div class="film-title">Ali Mubarak — Brand Film</div>
+        <div class="film-meta">Full-bleed · Auto-play · Muted · ~90s</div>
+      </div>
+      <div class="film-tc">00:00 / 01:32</div>
+      <div class="film-mute">Unmute</div>
+    </div>
+  </section>
+
+  <nav class="chapnav">
+    <button class="chapnav-btn active">Chapter I — Memory Cubes</button>
+    <button class="chapnav-btn">Chapter II</button>
+    <button class="chapnav-btn">Chapter III</button>
+    <button class="chapnav-btn">Chapter IV</button>
+  </nav>
+
+  <!-- Chapter I -->
+  <div class="ch1">
+    <div class="ch1-inner">
+      <div class="eyebrow">Chapter I</div>
+      <div class="ch-title">Memory Cubes</div>
+      <div class="ch-rule"></div>
+      <div class="ch1-layout">
+        <div>
+          <p class="ch-body">More than jewelry — a personal archive in gold. Customize each face of your cube with engravings, birthstones, dates, or symbols. Six sides, infinite possibilities, one precious keepsake worn close to the heart.</p>
+          <div class="six-grid">
+            <div class="side-cell"><div class="side-glyph">◇</div><div class="side-lbl">Engrave</div></div>
+            <div class="side-cell"><div class="side-glyph">◈</div><div class="side-lbl">Birthstone</div></div>
+            <div class="side-cell"><div class="side-glyph">◻</div><div class="side-lbl">Symbol</div></div>
+            <div class="side-cell"><div class="side-glyph">◆</div><div class="side-lbl">Date</div></div>
+            <div class="side-cell"><div class="side-glyph">◉</div><div class="side-lbl">Portrait</div></div>
+            <div class="side-cell"><div class="side-glyph">⬡</div><div class="side-lbl">Initial</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card-grid">
+            <div class="prod-card"><div class="card-img">product photo</div><div class="card-choose">Choose →</div><div class="card-info"><div class="card-name">Zharfā</div><div class="card-price">Dhs. 950.63</div></div></div>
+            <div class="prod-card"><div class="card-img">product photo</div><div class="card-choose">Choose →</div><div class="card-info"><div class="card-name">Tumaini</div><div class="card-price">Dhs. 1,133.45</div></div></div>
+            <div class="prod-card"><div class="card-img">product photo</div><div class="card-choose">Choose →</div><div class="card-info"><div class="card-name">Simula</div><div class="card-price">Dhs. 1,389.38</div></div></div>
+            <div class="prod-card"><div class="card-img">product photo</div><div class="card-choose">Choose →</div><div class="card-info"><div class="card-name">Auréa</div><div class="card-price">Dhs. 1,206.58</div></div></div>
+          </div>
+          <div class="enter-row">
+            <button class="enter-btn-full" onclick="goCollection()">Enter Chapter I <span class="enter-arrow">→</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter II -->
+  <div class="lc">
+    <div class="lc-inner">
+      <div class="eyebrow">Chapter II</div>
+      <div class="ch-title">Lorem Ipsum Dolor</div>
+      <div class="ch-rule"></div>
+      <div class="lc-layout">
+        <div class="lc-text-col">
+          <p class="lc-body-p">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <p class="lc-body-p">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+          <p class="lc-body-p">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam eaque ipsa quae ab illo inventore veritatis et quasi.</p>
+          <button class="enter-lc">Enter Chapter II →</button>
+        </div>
+        <div class="lc-visual">editorial image / video</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter III -->
+  <div class="lc">
+    <div class="lc-inner">
+      <div class="eyebrow">Chapter III</div>
+      <div class="ch-title">Consectetur Adipiscing</div>
+      <div class="ch-rule"></div>
+      <div class="lc-layout">
+        <div class="lc-visual">editorial image / video</div>
+        <div class="lc-text-col">
+          <p class="lc-body-p">Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt neque porro quisquam est.</p>
+          <p class="lc-body-p">Ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam nisi ut aliquid ex ea commodi consequatur.</p>
+          <p class="lc-body-p">Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur at vero eos.</p>
+          <button class="enter-lc">Enter Chapter III →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter IV -->
+  <div class="lc">
+    <div class="lc-inner">
+      <div class="eyebrow">Chapter IV</div>
+      <div class="ch-title">Sed Do Eiusmod Tempor</div>
+      <div class="ch-rule"></div>
+      <div class="lc-layout">
+        <div class="lc-text-col">
+          <p class="lc-body-p">At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.</p>
+          <p class="lc-body-p">Nam libero tempore cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus omnis voluptas assumenda est, omnis dolor repellendus.</p>
+          <p class="lc-body-p">Temporibus autem quibusdam et aut officiis debitis rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint molestiae non recusandae itaque earum rerum hic tenetur.</p>
+          <button class="enter-lc">Enter Chapter IV →</button>
+        </div>
+        <div class="lc-visual">editorial image / video</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>
+      <div class="footer-brand">TALIY</div>
+      <p class="footer-desc">An archive of stories in gold. Memory Cubes, Bracelets, Earrings, and Pendants handcrafted for those who carry their memories close.</p>
+    </div>
+    <div>
+      <div class="footer-head">Explore</div>
+      <a class="footer-link">Shop All</a>
+      <a class="footer-link">Memory Cubes</a>
+      <a class="footer-link">Bracelets</a>
+      <a class="footer-link">Earrings</a>
+      <a class="footer-link">Pendants</a>
+    </div>
+    <div>
+      <div class="footer-head">Service</div>
+      <a class="footer-link">2-week delivery in UAE</a>
+      <a class="footer-link">Free returns</a>
+      <a class="footer-link">Secure payment</a>
+      <a class="footer-link">Contact</a>
+    </div>
+    <div>
+      <div class="footer-head">Follow</div>
+      <a class="footer-link">Instagram</a>
+      <a class="footer-link">Newsletter</a>
+      <div style="margin-top:24px">
+        <div class="footer-head">Language</div>
+        <a class="footer-link">English</a>
+        <a class="footer-link">العربية</a>
+      </div>
+    </div>
+  </footer>
+  <div class="footer-btm">
+    <div class="footer-copy">© 2026 TALIY · Powered by Nanogem</div>
+    <div class="footer-legal">Privacy Policy · Terms of Service</div>
+  </div>
+
+</div><!-- end page-home -->
+
+
+<!-- ════════════════════════ COLLECTION PAGE ════════════════════════ -->
+<div class="page" id="page-collection">
+
+  <nav class="nav">
+    <div class="nav-links">
+      <button class="nav-link" onclick="goHome()">← Back</button>
+      <button class="nav-link">Memory Cubes</button>
+      <button class="nav-link">Bracelets</button>
+      <button class="nav-link">Pendants</button>
+    </div>
+    <div class="nav-brand" onclick="goHome()">TALIY</div>
+    <div style="display:flex;gap:16px;align-items:center">
+      <button class="nav-link">EN · AR</button>
+      <button class="nav-link">Search</button>
+      <button class="nav-link">Login</button>
+      <button class="nav-cart">Cart (0)</button>
+    </div>
+  </nav>
+
+  <div class="col-hero">
+    <div class="col-hero-bg"></div>
+    <div class="breadcrumb"><span onclick="goHome()">Home</span> &nbsp;·&nbsp; Chapter I</div>
+    <div class="col-hero-eyebrow">Chapter I</div>
+    <div class="col-hero-title">Memory Cubes</div>
+    <div class="col-hero-rule"></div>
+    <div class="col-hero-sub">An archive of stories in gold</div>
+  </div>
+
+  <nav class="col-subnav">
+    <button class="col-subnav-btn active">All Cubes</button>
+    <button class="col-subnav-btn">Bracelets</button>
+    <button class="col-subnav-btn">Pendants</button>
+    <button class="col-subnav-btn">Earrings</button>
+  </nav>
+
+  <!-- BRACELET BUILDER -->
+  <div class="builder-divider">
+    <div class="bd-label">Bracelet Builder — Select up to 5 cubes</div>
+    <div class="bd-sub">Cubes sit on the bracelet in your chosen order</div>
+  </div>
+  <div class="builder-wrap">
+    <div class="builder-video">
+      <div class="vid-label">Bracelet explainer</div>
+      <div class="vid-inner">
+        <div class="vi-corner tl"></div><div class="vi-corner tr"></div>
+        <div class="vi-corner bl"></div><div class="vi-corner br"></div>
+        <div class="vi-play"><div class="vi-tri"></div></div>
+        <div class="vi-title">Build your bracelet</div>
+        <div class="vi-sub">Select up to 5 cubes · arranged in order</div>
+        <div class="vi-tc">00:00 / 02:10</div>
+      </div>
+    </div>
+    <div class="builder-right">
+      <div class="preview-top">
+        <div class="preview-name" id="bPreviewName">Hudō Bracelet — From Dhs. 18,031</div>
+        <div class="preview-render">bracelet render</div>
+        <div class="b-slots">
+          <div class="b-slot" id="bs0">+</div>
+          <div class="b-slot" id="bs1">+</div>
+          <div class="b-slot" id="bs2">+</div>
+          <div class="b-slot" id="bs3">+</div>
+          <div class="b-slot" id="bs4">+</div>
+        </div>
+        <div class="slot-counter" id="bCounter">0 / 5 cubes selected</div>
+      </div>
+      <div class="picker-area">
+        <div class="picker-hd">Choose your cubes</div>
+        <div class="grid-3" id="bPicker">
+          <div class="c-tile" data-name="Zharfā" data-price="950" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><rect x="8" y="8" width="8" height="8" stroke="#6a6860" stroke-width=".5"/></svg></div><div class="c-tile-name">Zharfā</div></div>
+          <div class="c-tile" data-name="Tumaini" data-price="1133" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="2" fill="#6a6860"/><circle cx="8" cy="8" r="1.2" fill="#6a6860"/><circle cx="16" cy="8" r="1.2" fill="#6a6860"/><circle cx="8" cy="16" r="1.2" fill="#6a6860"/><circle cx="16" cy="16" r="1.2" fill="#6a6860"/></svg></div><div class="c-tile-name">Tumaini</div></div>
+          <div class="c-tile" data-name="Simula" data-price="1389" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><polygon points="12,6 18,18 6,18" stroke="#6a6860" stroke-width=".8" fill="none"/></svg></div><div class="c-tile-name">Simula</div></div>
+          <div class="c-tile" data-name="Sanam" data-price="1023" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="4" stroke="#6a6860" stroke-width=".8"/></svg></div><div class="c-tile-name">Sanam</div></div>
+          <div class="c-tile" data-name="Hudō" data-price="1109" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><rect x="9" y="9" width="6" height="6" fill="#6a6860"/></svg></div><div class="c-tile-name">Hudō</div></div>
+          <div class="c-tile" data-name="Elan" data-price="1365" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><line x1="4" y1="12" x2="20" y2="12" stroke="#6a6860" stroke-width=".8"/><line x1="12" y1="4" x2="12" y2="20" stroke="#6a6860" stroke-width=".8"/></svg></div><div class="c-tile-name">Elan</div></div>
+          <div class="c-tile" data-name="Clara" data-price="1157" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="3" fill="#4a4843"/></svg></div><div class="c-tile-name">Clara</div></div>
+          <div class="c-tile" data-name="Auréa" data-price="1206" onclick="pickB(this)"><div class="c-tile-num"></div><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><polygon points="12,5 14,9 19,10 15,14 16,19 12,17 8,19 9,14 5,10 10,9" stroke="#6a6860" stroke-width=".6" fill="none"/></svg></div><div class="c-tile-name">Auréa</div></div>
+          <div class="c-tile" style="opacity:.18;cursor:default;border-color:transparent"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="#3a3935" stroke-width=".8"/><line x1="5" y1="12" x2="19" y2="12" stroke="#3a3935" stroke-width=".8"/></svg></div><div class="c-tile-name">Custom</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="result-row" id="bRow">
+    <div class="rr-label">Your bracelet configuration</div>
+    <div class="rr-bracelet">
+      <div class="rr-cap"></div>
+      <div class="rr-bar"><div class="rr-cubes" id="bCubesRow"></div></div>
+      <div class="rr-cap"></div>
+    </div>
+    <div class="rr-price-row">
+      <div><div class="rr-price-lbl">Bracelet + selected cubes</div><div class="rr-price" id="bPrice">From Dhs. 18,031.30</div></div>
+      <div class="rr-actions"><button class="rr-cta">Add to cart →</button><div class="rr-clear" onclick="clearB()">Clear selection ×</div></div>
+    </div>
+  </div>
+
+  <!-- PENDANT BUILDER -->
+  <div class="builder-divider" style="border-top:1px solid var(--border-dim)">
+    <div class="bd-label">Pendant Builder — Select 1 cube</div>
+    <div class="bd-sub">One memory · one pendant</div>
+  </div>
+  <div class="builder-wrap" style="grid-template-columns:2fr 3fr">
+    <div class="builder-right" style="border-right:1px solid var(--border-dim)">
+      <div class="preview-top">
+        <div class="preview-name">Pendant — From Dhs. 5,991.98</div>
+        <div class="preview-render">pendant render</div>
+        <div class="single-slot" id="pSlot">+</div>
+        <div class="slot-sub" id="pSlotSub">No cube selected</div>
+      </div>
+      <div class="picker-area">
+        <div class="picker-hd">Choose your cube</div>
+        <div class="grid-4" id="pPicker">
+          <div class="c-tile" data-name="Zharfā" data-price="5991" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><rect x="8" y="8" width="8" height="8" stroke="#6a6860" stroke-width=".5"/></svg></div><div class="c-tile-name">Zharfā</div></div>
+          <div class="c-tile" data-name="Tumaini" data-price="5991" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="2" fill="#6a6860"/></svg></div><div class="c-tile-name">Tumaini</div></div>
+          <div class="c-tile" data-name="Simula" data-price="5991" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><polygon points="12,6 18,18 6,18" stroke="#6a6860" stroke-width=".8" fill="none"/></svg></div><div class="c-tile-name">Simula</div></div>
+          <div class="c-tile" data-name="Sanam" data-price="5991" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="4" stroke="#6a6860" stroke-width=".8"/></svg></div><div class="c-tile-name">Sanam</div></div>
+          <div class="c-tile" data-name="Hudō" data-price="5991" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><rect x="9" y="9" width="6" height="6" fill="#6a6860"/></svg></div><div class="c-tile-name">Hudō</div></div>
+          <div class="c-tile" data-name="Elan" data-price="6463" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><line x1="4" y1="12" x2="20" y2="12" stroke="#6a6860" stroke-width=".8"/><line x1="12" y1="4" x2="12" y2="20" stroke="#6a6860" stroke-width=".8"/></svg></div><div class="c-tile-name">Elan</div></div>
+          <div class="c-tile" data-name="Clara" data-price="5991" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="3" fill="#4a4843"/></svg></div><div class="c-tile-name">Clara</div></div>
+          <div class="c-tile" data-name="Auréa" data-price="7136" onclick="pickP(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><polygon points="12,5 14,9 19,10 15,14 16,19 12,17 8,19 9,14 5,10 10,9" stroke="#6a6860" stroke-width=".6" fill="none"/></svg></div><div class="c-tile-name">Auréa</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="builder-video">
+      <div class="vid-label">Pendant explainer</div>
+      <div class="vid-inner">
+        <div class="vi-corner tl"></div><div class="vi-corner tr"></div>
+        <div class="vi-corner bl"></div><div class="vi-corner br"></div>
+        <div class="vi-play"><div class="vi-tri"></div></div>
+        <div class="vi-title">Build your pendant</div>
+        <div class="vi-sub">Choose 1 cube · worn as a pendant</div>
+        <div class="vi-tc">00:00 / 01:40</div>
+      </div>
+    </div>
+  </div>
+  <div class="result-row" id="pRow">
+    <div class="rr-label">Your pendant</div>
+    <div class="rr-single-row">
+      <div class="rr-single" id="pIcon"></div>
+      <div><div class="rr-price-lbl" id="pName" style="margin-bottom:5px"></div><div class="rr-price" id="pPrice"></div></div>
+      <div class="rr-actions" style="margin-left:auto"><button class="rr-cta">Add to cart →</button><div class="rr-clear" onclick="clearP()">Clear ×</div></div>
+    </div>
+  </div>
+
+  <!-- EARRING BUILDER -->
+  <div class="builder-divider" style="border-top:1px solid var(--border-dim)">
+    <div class="bd-label">Earring Builder — Choose a cube for each ear</div>
+    <div class="bd-sub">Left &amp; right can differ · Stud or Drop · sold as a pair</div>
+  </div>
+  <div class="builder-wrap" style="min-height:580px">
+    <div class="builder-video">
+      <div class="vid-label">Earring explainer</div>
+      <div class="vid-inner">
+        <div class="vi-corner tl"></div><div class="vi-corner tr"></div>
+        <div class="vi-corner bl"></div><div class="vi-corner br"></div>
+        <div class="vi-play"><div class="vi-tri"></div></div>
+        <div class="vi-title">Build your earrings</div>
+        <div class="vi-sub">Mix &amp; match cubes · Stud or Drop · pair</div>
+        <div class="vi-tc">00:00 / 01:20</div>
+      </div>
+    </div>
+    <div class="builder-right">
+      <!-- Preview: two slots side by side -->
+      <div class="preview-top" style="gap:6px">
+        <div class="preview-name" id="ePreviewName">Earrings — Choose a cube per ear</div>
+        <!-- style toggle shared -->
+        <div class="style-toggle" style="width:70%;margin-bottom:4px">
+          <button class="st-btn" id="eStudBtn" onclick="setEStyle('stud')">Stud</button>
+          <button class="st-btn active" id="eDropBtn" onclick="setEStyle('drop')">Drop</button>
+        </div>
+        <!-- ear slot row -->
+        <div style="display:flex;gap:20px;align-items:flex-start;margin-top:4px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim);font-weight:300">Left</div>
+            <div class="single-slot" id="eSlotL" onclick="setActiveEar('L')" style="cursor:pointer;width:52px;height:52px;border-color:var(--gold)">+</div>
+            <div class="slot-sub" id="eSubL" style="font-size:7.5px">No cube</div>
+          </div>
+          <div style="font-size:16px;color:var(--ghost);align-self:center;margin-top:8px">·</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog);font-weight:300" id="eRightLbl">Right</div>
+            <div class="single-slot" id="eSlotR" onclick="setActiveEar('R')" style="cursor:pointer;width:52px;height:52px">+</div>
+            <div class="slot-sub" id="eSubR" style="font-size:7.5px">No cube</div>
+          </div>
+        </div>
+        <div style="font-size:8px;letter-spacing:.12em;color:var(--ghost);margin-top:6px;font-style:italic;font-family:var(--ff-display)" id="eActiveHint">Selecting for: <span id="eActiveLabel" style="color:var(--gold)">Left ear</span></div>
+      </div>
+      <!-- single picker used for whichever ear is active -->
+      <div class="picker-area">
+        <div class="picker-hd" id="ePickerHd">Select cube for Left ear</div>
+        <div class="grid-4" id="ePicker">
+          <div class="c-tile" data-name="Zharfā" data-stud="10724" data-drop="10517" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><rect x="8" y="8" width="8" height="8" stroke="#6a6860" stroke-width=".5"/></svg></div><div class="c-tile-name">Zharfā</div></div>
+          <div class="c-tile" data-name="Tumaini" data-stud="10724" data-drop="10517" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="2" fill="#6a6860"/></svg></div><div class="c-tile-name">Tumaini</div></div>
+          <div class="c-tile" data-name="Simula" data-stud="10724" data-drop="10517" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><polygon points="12,6 18,18 6,18" stroke="#6a6860" stroke-width=".8" fill="none"/></svg></div><div class="c-tile-name">Simula</div></div>
+          <div class="c-tile" data-name="Sanam" data-stud="10724" data-drop="10517" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="4" stroke="#6a6860" stroke-width=".8"/></svg></div><div class="c-tile-name">Sanam</div></div>
+          <div class="c-tile" data-name="Hudō" data-stud="10724" data-drop="10517" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><rect x="9" y="9" width="6" height="6" fill="#6a6860"/></svg></div><div class="c-tile-name">Hudō</div></div>
+          <div class="c-tile" data-name="Elan" data-stud="11196" data-drop="10998" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><line x1="4" y1="12" x2="20" y2="12" stroke="#6a6860" stroke-width=".8"/><line x1="12" y1="4" x2="12" y2="20" stroke="#6a6860" stroke-width=".8"/></svg></div><div class="c-tile-name">Elan</div></div>
+          <div class="c-tile" data-name="Clara" data-stud="10724" data-drop="10517" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><circle cx="12" cy="12" r="3" fill="#4a4843"/></svg></div><div class="c-tile-name">Clara</div></div>
+          <div class="c-tile" data-name="Auréa" data-stud="11869" data-drop="11662" onclick="pickE(this)"><div class="c-tile-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#6a6860" stroke-width=".8"/><polygon points="12,5 14,9 19,10 15,14 16,19 12,17 8,19 9,14 5,10 10,9" stroke="#6a6860" stroke-width=".6" fill="none"/></svg></div><div class="c-tile-name">Auréa</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="result-row" id="eRow">
+    <div class="rr-label">Your earring pair</div>
+    <div class="rr-single-row">
+      <div style="display:flex;gap:6px;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="font-size:7px;letter-spacing:.14em;color:var(--gold-dim);text-transform:uppercase">L</div>
+          <div class="rr-single" id="eIconL"></div>
+          <div style="font-size:7px;color:var(--fog)" id="eLabelL"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="font-size:7px;letter-spacing:.14em;color:var(--fog);text-transform:uppercase">R</div>
+          <div class="rr-single" id="eIconR" style="opacity:.65"></div>
+          <div style="font-size:7px;color:var(--fog)" id="eLabelR"></div>
+        </div>
+      </div>
+      <div style="margin-left:16px"><div class="rr-price-lbl" id="ePairDesc" style="margin-bottom:5px"></div><div class="rr-price" id="ePrice"></div></div>
+      <div class="rr-actions" style="margin-left:auto"><button class="rr-cta">Add to cart →</button><div class="rr-clear" onclick="clearE()">Clear ×</div></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div><div class="footer-brand">TALIY</div><p class="footer-desc">An archive of stories in gold. Memory Cubes, Bracelets, Earrings, and Pendants handcrafted for those who carry their memories close.</p></div>
+    <div><div class="footer-head">Explore</div><a class="footer-link">Shop All</a><a class="footer-link">Memory Cubes</a><a class="footer-link">Bracelets</a><a class="footer-link">Earrings</a></div>
+    <div><div class="footer-head">Service</div><a class="footer-link">2-week delivery in UAE</a><a class="footer-link">Free returns</a><a class="footer-link">Secure payment</a></div>
+    <div><div class="footer-head">Follow</div><a class="footer-link">Instagram</a><a class="footer-link">Newsletter</a></div>
+  </footer>
+  <div class="footer-btm"><div class="footer-copy">© 2026 TALIY · Powered by Nanogem</div><div class="footer-legal">Privacy · Terms</div></div>
+
+</div><!-- end page-collection -->
+
+<script>
+const SVG = {
+  'Zharfā':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><rect x="8" y="8" width="8" height="8" stroke="#8a7449" stroke-width=".5"/></svg>',
+  'Tumaini':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><circle cx="12" cy="12" r="2" fill="#8a7449"/><circle cx="8" cy="8" r="1.2" fill="#8a7449"/><circle cx="16" cy="8" r="1.2" fill="#8a7449"/><circle cx="8" cy="16" r="1.2" fill="#8a7449"/><circle cx="16" cy="16" r="1.2" fill="#8a7449"/></svg>',
+  'Simula':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><polygon points="12,6 18,18 6,18" stroke="#8a7449" stroke-width=".8" fill="none"/></svg>',
+  'Sanam':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><circle cx="12" cy="12" r="4" stroke="#8a7449" stroke-width=".8"/></svg>',
+  'Hudō':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><rect x="9" y="9" width="6" height="6" fill="#8a7449"/></svg>',
+  'Elan':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><line x1="4" y1="12" x2="20" y2="12" stroke="#8a7449" stroke-width=".8"/><line x1="12" y1="4" x2="12" y2="20" stroke="#8a7449" stroke-width=".8"/></svg>',
+  'Clara':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><circle cx="12" cy="12" r="3" fill="#6a6450"/></svg>',
+  'Auréa':'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" stroke="#8a7449" stroke-width=".8"/><polygon points="12,5 14,9 19,10 15,14 16,19 12,17 8,19 9,14 5,10 10,9" stroke="#8a7449" stroke-width=".6" fill="none"/></svg>'
+};
+const fmt = n => n.toLocaleString('en-AE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function goCollection(){document.getElementById('page-home').classList.remove('active');document.getElementById('page-collection').classList.add('active');window.scrollTo(0,0);}
+function goHome(){document.getElementById('page-collection').classList.remove('active');document.getElementById('page-home').classList.add('active');window.scrollTo(0,0);}
+
+// BRACELET
+let bSel=[];const BMAX=5;
+function pickB(el){
+  const n=el.dataset.name,p=parseInt(el.dataset.price);
+  const i=bSel.findIndex(s=>s.n===n);
+  if(i>-1){bSel.splice(i,1);el.classList.remove('sel');}
+  else{if(bSel.length>=BMAX)return;bSel.push({n,p});el.classList.add('sel');}
+  document.querySelectorAll('#bPicker .c-tile').forEach(c=>{
+    const num=c.querySelector('.c-tile-num');if(!num)return;
+    const idx=bSel.findIndex(s=>s.n===c.dataset.name);
+    num.textContent=idx>-1?idx+1:'';
+    c.classList.toggle('dis',!c.classList.contains('sel')&&bSel.length>=BMAX);
+  });
+  for(let i=0;i<BMAX;i++){const s=document.getElementById('bs'+i);if(!s)continue;s.innerHTML=bSel[i]?bSel[i].n.substring(0,3):'+';s.classList.toggle('filled',!!bSel[i]);}
+  document.getElementById('bCounter').textContent=bSel.length+' / 5 cubes selected';
+  const cr=document.getElementById('bCubesRow');cr.innerHTML='';
+  bSel.forEach((s,i)=>{const d=document.createElement('div');d.className='rr-cube';d.style.animationDelay=(i*.07)+'s';d.innerHTML=(SVG[s.n]||'')+'<div class="rr-cube-lbl">'+s.n+'</div>';cr.appendChild(d);});
+  const total=18031+bSel.reduce((a,s)=>a+s.p,0);
+  document.getElementById('bPrice').textContent='From Dhs. '+fmt(total);
+  document.getElementById('bRow').classList.toggle('on',bSel.length>0);
+}
+function clearB(){bSel=[];document.querySelectorAll('#bPicker .c-tile').forEach(c=>{c.classList.remove('sel','dis');const n=c.querySelector('.c-tile-num');if(n)n.textContent='';});for(let i=0;i<BMAX;i++){const s=document.getElementById('bs'+i);if(s){s.innerHTML='+';s.classList.remove('filled');}}document.getElementById('bCounter').textContent='0 / 5 cubes selected';document.getElementById('bCubesRow').innerHTML='';document.getElementById('bRow').classList.remove('on');}
+
+// PENDANT
+let pSel=null;
+function pickP(el){
+  if(pSel===el.dataset.name){pSel=null;el.classList.remove('sel');document.getElementById('pSlot').classList.remove('filled');document.getElementById('pSlot').innerHTML='+';document.getElementById('pSlotSub').textContent='No cube selected';document.getElementById('pRow').classList.remove('on');return;}
+  document.querySelectorAll('#pPicker .c-tile').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');pSel=el.dataset.name;
+  document.getElementById('pSlot').classList.add('filled');document.getElementById('pSlot').innerHTML=SVG[pSel]||'';
+  document.getElementById('pSlotSub').textContent=pSel+' · selected';
+  document.getElementById('pIcon').innerHTML=SVG[pSel]||'';
+  document.getElementById('pName').textContent=pSel+' Pendant';
+  document.getElementById('pPrice').textContent='Dhs. '+fmt(parseInt(el.dataset.price));
+  document.getElementById('pRow').classList.add('on');
+}
+function clearP(){pSel=null;document.querySelectorAll('#pPicker .c-tile').forEach(c=>c.classList.remove('sel'));document.getElementById('pSlot').classList.remove('filled');document.getElementById('pSlot').innerHTML='+';document.getElementById('pSlotSub').textContent='No cube selected';document.getElementById('pRow').classList.remove('on');}
+
+// EARRING — dual independent ears
+let eL=null,eR=null,eStyle='drop',eActive='L';
+const PRICES={
+  'Zharfā':{stud:10724,drop:10517},'Tumaini':{stud:10724,drop:10517},
+  'Simula':{stud:10724,drop:10517},'Sanam':{stud:10724,drop:10517},
+  'Hudō':{stud:10724,drop:10517},'Elan':{stud:11196,drop:10998},
+  'Clara':{stud:10724,drop:10517},'Auréa':{stud:11869,drop:11662}
+};
+function setActiveEar(ear){
+  eActive=ear;
+  document.getElementById('eSlotL').style.borderColor=ear==='L'?'var(--gold)':'var(--ghost)';
+  document.getElementById('eSlotR').style.borderColor=ear==='R'?'var(--gold)':'var(--ghost)';
+  document.getElementById('eActiveLabel').textContent=ear==='L'?'Left ear':'Right ear';
+  document.getElementById('ePickerHd').textContent='Select cube for '+(ear==='L'?'Left':'Right')+' ear';
+  // highlight current selection in picker
+  syncPickerHighlight();
+}
+function syncPickerHighlight(){
+  const cur=eActive==='L'?eL:eR;
+  document.querySelectorAll('#ePicker .c-tile').forEach(c=>{
+    c.classList.toggle('sel',c.dataset.name===cur);
+  });
+}
+function setEStyle(s){
+  eStyle=s;
+  document.getElementById('eStudBtn').classList.toggle('active',s==='stud');
+  document.getElementById('eDropBtn').classList.toggle('active',s==='drop');
+  updateEResult();
+}
+function pickE(el){
+  const name=el.dataset.name;
+  if(eActive==='L'){eL=name;}else{eR=name;}
+  // update the slot
+  const slotId=eActive==='L'?'eSlotL':'eSlotR';
+  const subId=eActive==='L'?'eSubL':'eSubR';
+  document.getElementById(slotId).classList.add('filled');
+  document.getElementById(slotId).innerHTML=SVG[name]||'';
+  document.getElementById(subId).textContent=name;
+  syncPickerHighlight();
+  // auto-advance to other ear if not yet set
+  if(eActive==='L'&&!eR){setActiveEar('R');}
+  else if(eActive==='R'&&!eL){setActiveEar('L');}
+  updateEResult();
+}
+function updateEResult(){
+  if(!eL&&!eR)return;
+  const priceL=eL?PRICES[eL][eStyle]:0;
+  const priceR=eR?PRICES[eR][eStyle]:0;
+  const total=priceL+priceR;
+  const sl=eStyle==='stud'?'Stud':'Drop';
+  document.getElementById('eIconL').innerHTML=eL?(SVG[eL]||''):'';
+  document.getElementById('eIconR').innerHTML=eR?(SVG[eR]||''):'';
+  document.getElementById('eLabelL').textContent=eL?eL:'—';
+  document.getElementById('eLabelR').textContent=eR?eR:'—';
+  const bothSame=eL&&eR&&eL===eR;
+  document.getElementById('ePairDesc').textContent=
+    eL&&eR ? (bothSame?eL+' · '+sl+' pair':'Mixed pair · '+sl) :
+    eL ? eL+' '+sl+' (L) · Right pending' :
+    eR+' '+sl+' (R) · Left pending';
+  document.getElementById('ePrice').textContent='Dhs. '+fmt(total);
+  document.getElementById('ePreviewName').textContent=sl+' earrings · '+fmt(total);
+  document.getElementById('eRow').classList.toggle('on',!!(eL||eR));
+}
+function clearE(){
+  eL=null;eR=null;
+  ['eSlotL','eSlotR'].forEach(id=>{const s=document.getElementById(id);if(s){s.classList.remove('filled');s.innerHTML='+';}});
+  document.getElementById('eSubL').textContent='No cube';
+  document.getElementById('eSubR').textContent='No cube';
+  document.getElementById('eRow').classList.remove('on');
+  document.getElementById('ePreviewName').textContent='Earrings — Choose a cube per ear';
+  setActiveEar('L');
+}
+</script>
+</body>
+</html>
